@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concept 2: Risk Contribution</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root { --primary:#1a365d;--accent:#2b6cb0;--highlight:#ed8936;--success:#38a169;--danger:#e53e3e;--purple:#805ad5;--bg:#f7fafc;--card:#fff;--text:#2d3748;--muted:#718096;--border:#e2e8f0; }
+  * { margin:0;padding:0;box-sizing:border-box; }
+  body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6; }
+  .top-nav { background:var(--primary);color:#fff;padding:12px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.15); }
+  .top-nav .brand { font-size:1.1rem;font-weight:700; }
+  .nav-links a { color:rgba(255,255,255,.7);text-decoration:none;margin-left:24px;font-size:.9rem;padding:6px 14px;border-radius:6px;transition:all .2s; }
+  .nav-links a:hover { background:rgba(255,255,255,.1);color:#fff; }
+  .nav-links a.active { background:var(--accent);color:#fff; }
+  .hero { background:linear-gradient(135deg,#553c9a 0%,var(--purple) 50%,var(--accent) 100%);color:#fff;padding:48px 32px 40px;text-align:center; }
+  .hero h1 { font-size:2.2rem;margin-bottom:8px; }
+  .hero .subtitle { font-size:1.15rem;opacity:.9;max-width:750px;margin:0 auto; }
+  .hero .module-badge { display:inline-block;background:var(--highlight);color:#fff;font-size:.8rem;font-weight:700;padding:4px 14px;border-radius:20px;margin-bottom:12px;text-transform:uppercase;letter-spacing:1px; }
+  .container { max-width:1200px;margin:0 auto;padding:32px 24px; }
+  .step-indicator { display:flex;justify-content:center;gap:0;margin-bottom:36px; }
+  .step-item { display:flex;align-items:center; }
+  .step-circle { width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.95rem;background:var(--border);color:var(--muted);transition:all .3s;cursor:pointer; }
+  .step-circle.active { background:var(--purple);color:#fff; }
+  .step-circle.completed { background:var(--success);color:#fff; }
+  .step-connector { width:80px;height:3px;background:var(--border);margin:0 4px;transition:all .3s; }
+  .step-connector.active { background:var(--purple); }
+  .step-label { font-size:.75rem;color:var(--muted);text-align:center;margin-top:6px; }
+  .step-item-wrap { display:flex;flex-direction:column;align-items:center; }
+  .card { background:var(--card);border-radius:12px;box-shadow:0 1px 6px rgba(0,0,0,.08);padding:28px;margin-bottom:24px;border:1px solid var(--border); }
+  .card h2 { color:var(--primary);margin-bottom:16px;font-size:1.35rem; }
+  .card h3 { color:var(--purple);margin-bottom:12px;font-size:1.1rem; }
+  .insight-box { background:#ebf8ff;border-left:4px solid var(--accent);padding:16px 20px;border-radius:0 8px 8px 0;margin:16px 0;font-size:.95rem; }
+  .insight-box.warning { background:#fffaf0;border-left-color:var(--highlight); }
+  .insight-box.success { background:#f0fff4;border-left-color:var(--success); }
+  .insight-box.purple { background:#faf5ff;border-left-color:var(--purple); }
+  .insight-box strong { color:var(--primary); }
+  table { width:100%;border-collapse:collapse;margin:16px 0;font-size:.92rem; }
+  th { background:var(--primary);color:#fff;padding:10px 14px;text-align:center;font-weight:600; }
+  td { padding:10px 14px;text-align:center;border-bottom:1px solid var(--border); }
+  tr:nth-child(even) { background:#f7fafc; }
+  tr:hover { background:#edf2f7; }
+  .highlight-cell { font-weight:700;color:var(--purple); }
+  .positive { color:var(--success);font-weight:600; }
+  .negative { color:var(--danger);font-weight:600; }
+  .chart-container { position:relative;width:100%;max-width:600px;margin:20px auto;height:350px; }
+  .metric-cards { display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:20px 0; }
+  .metric { background:linear-gradient(135deg,#edf2f7,#e2e8f0);border-radius:10px;padding:20px;text-align:center;transition:transform .2s; }
+  .metric:hover { transform:translateY(-2px); }
+  .metric .label { font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px; }
+  .metric .value { font-size:1.6rem;font-weight:700;color:var(--primary); }
+  .metric .value.good { color:var(--success); }
+  .metric .value.bad { color:var(--danger); }
+  .metric .value.purple { color:var(--purple); }
+  .metric .sub { font-size:.8rem;color:var(--muted);margin-top:4px; }
+  .btn { display:inline-block;padding:10px 24px;background:var(--purple);color:#fff;border:none;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;transition:all .2s;text-decoration:none; }
+  .btn:hover { background:var(--primary);transform:translateY(-1px); }
+  .btn.outline { background:transparent;color:var(--purple);border:2px solid var(--purple); }
+  .btn.outline:hover { background:var(--purple);color:#fff; }
+  .step-section { display:none;animation:fadeIn .4s ease; }
+  .step-section.active { display:block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)} }
+  .nav-buttons { display:flex;justify-content:space-between;margin-top:32px; }
+  .two-col { display:grid;grid-template-columns:1fr 1fr;gap:24px; }
+  @media(max-width:768px){.two-col{grid-template-columns:1fr;}}
+  .comparison-grid { display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0; }
+  @media(max-width:768px){.comparison-grid{grid-template-columns:1fr;}}
+  .comparison-card { border:2px solid var(--border);border-radius:12px;padding:20px;text-align:center;transition:all .3s; }
+  .comparison-card:hover { border-color:var(--purple);box-shadow:0 4px 12px rgba(128,90,213,.15); }
+  .comparison-card h4 { color:var(--primary);margin-bottom:8px; }
+  .comparison-card .big-number { font-size:2rem;font-weight:700;margin:8px 0; }
+  .toggle-group { display:flex;gap:8px;margin:16px 0;flex-wrap:wrap; }
+  .toggle-btn { padding:8px 18px;border:2px solid var(--border);border-radius:8px;background:#fff;cursor:pointer;font-size:.9rem;font-weight:600;transition:all .2s; }
+  .toggle-btn:hover { border-color:var(--purple); }
+  .toggle-btn.active { background:var(--purple);color:#fff;border-color:var(--purple); }
+
+  /* Poll styles */
+  .poll-option { display:block;width:100%;text-align:left;padding:16px 20px;margin:10px 0;border:2px solid var(--border);border-radius:10px;background:#fff;cursor:pointer;font-size:1rem;transition:all .2s;position:relative; }
+  .poll-option:hover { border-color:var(--purple);background:#faf5ff; }
+  .poll-option.selected { border-color:var(--purple);background:#faf5ff;box-shadow:0 0 0 3px rgba(128,90,213,.2); }
+  .poll-option.correct-answer { border-color:var(--success);background:#f0fff4; }
+  .poll-option.wrong-answer { border-color:var(--danger);background:#fff5f5; }
+  .poll-option .proj-name { font-weight:700;color:var(--primary);font-size:1.05rem; }
+  .poll-option .proj-detail { color:var(--muted);font-size:.85rem;margin-top:2px; }
+  .poll-submit { margin-top:16px; }
+  .poll-result { margin-top:16px;display:none; }
+  .poll-result.show { display:block; }
+
+  .quiz-option { display:block;width:100%;text-align:left;padding:12px 18px;margin:8px 0;border:2px solid var(--border);border-radius:8px;background:#fff;cursor:pointer;font-size:.95rem;transition:all .2s; }
+  .quiz-option:hover { border-color:var(--purple);background:#faf5ff; }
+  .quiz-option.correct { border-color:var(--success);background:#f0fff4; }
+  .quiz-option.incorrect { border-color:var(--danger);background:#fff5f5; }
+  .quiz-feedback { margin-top:12px;padding:12px 16px;border-radius:8px;display:none; }
+  .quiz-feedback.show { display:block; }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="brand">Portfolio Analytics Lab</div>
+  <div class="nav-links">
+    <a href="module1_diversification.html">Concept 1: Diversification</a>
+    <a href="module2_risk_contribution.html" class="active">Concept 2: Risk Contribution</a>
+    <a href="module3_efficient_frontier.html">Concept 3: Efficient Frontier</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="module-badge">Concept 2 of 3</div>
+  <h1>Risk Contribution</h1>
+  <p class="subtitle">Why a project's own risk (standard deviation) can be misleading &mdash; what matters is how it affects the <em>portfolio's</em> risk</p>
+</div>
+
+<div class="container">
+  <div class="step-indicator">
+    <div class="step-item-wrap"><div class="step-circle active" onclick="goToStep(1)">1</div><div class="step-label">The Question</div></div>
+    <div class="step-item"><div class="step-connector" id="conn1"></div></div>
+    <div class="step-item-wrap"><div class="step-circle" id="sc2" onclick="goToStep(2)">2</div><div class="step-label">The Answer</div></div>
+    <div class="step-item"><div class="step-connector" id="conn2"></div></div>
+    <div class="step-item-wrap"><div class="step-circle" id="sc3" onclick="goToStep(3)">3</div><div class="step-label">Why?</div></div>
+    <div class="step-item"><div class="step-connector" id="conn3"></div></div>
+    <div class="step-item-wrap"><div class="step-circle" id="sc4" onclick="goToStep(4)">4</div><div class="step-label">Key Insight</div></div>
+  </div>
+
+  <!-- STEP 1: THE POLL -->
+  <div class="step-section active" id="step1">
+    <div class="card">
+      <h2>You Already Hold Project C. Which Project Should You Add?</h2>
+      <p>From Concept 1, you know diversification helps. Now imagine you <strong>already hold Project C</strong> and must choose <strong>one more project</strong> (D, E, or F) to create a 50/50 portfolio. Here's a reminder of each project's individual risk:</p>
+
+      <table>
+        <thead><tr><th>Scenario</th><th>Prob.</th><th>Project C (yours)</th><th>Project D</th><th>Project E</th><th>Project F</th></tr></thead>
+        <tbody>
+          <tr><td>S1</td><td>25%</td><td>-4</td><td>5</td><td>5</td><td>12</td></tr>
+          <tr><td>S2</td><td>25%</td><td>3</td><td>11</td><td>-2</td><td>3</td></tr>
+          <tr><td>S3</td><td>25%</td><td>5</td><td>-6</td><td>7</td><td>6</td></tr>
+          <tr><td>S4</td><td>25%</td><td>11</td><td>5</td><td>13</td><td>-7</td></tr>
+        </tbody>
+      </table>
+
+      <p style="margin-top:16px;">The numbers in the boxes below show each project's <strong>individual risk</strong> (measured by standard deviation). A higher number means the project's returns vary more widely across scenarios:</p>
+      <div class="metric-cards">
+        <div class="metric"><div class="label">Project C (yours)</div><div class="value purple">5.36</div><div class="sub">Risk (Std Dev)</div><div class="sub">Expected Return: 3.75</div></div>
+        <div class="metric"><div class="label">Project D</div><div class="value">6.14</div><div class="sub">Risk (Std Dev)</div><div class="sub">Expected Return: 3.75</div></div>
+        <div class="metric"><div class="label">Project E</div><div class="value">5.36</div><div class="sub">Risk (Std Dev)</div><div class="sub">Expected Return: 5.75</div></div>
+        <div class="metric"><div class="label">Project F</div><div class="value bad">6.87</div><div class="sub">Risk (Std Dev)</div><div class="sub">Expected Return: 3.50</div></div>
+      </div>
+
+      <h3>Make Your Choice</h3>
+      <p>Based on the individual risk (standard deviation) and expected return of each project, which one would you add to your portfolio? Select one:</p>
+
+      <button class="poll-option" onclick="selectPoll(this, 'D')" id="pollD">
+        <div class="proj-name">Project D</div>
+        <div class="proj-detail">Std Dev: 6.14 &nbsp;|&nbsp; Expected Return: 3.75</div>
+      </button>
+      <button class="poll-option" onclick="selectPoll(this, 'E')" id="pollE">
+        <div class="proj-name">Project E</div>
+        <div class="proj-detail">Std Dev: 5.36 (same as C &mdash; lowest risk) &nbsp;|&nbsp; Expected Return: 5.75 (highest return!)</div>
+      </button>
+      <button class="poll-option" onclick="selectPoll(this, 'F')" id="pollF">
+        <div class="proj-name">Project F</div>
+        <div class="proj-detail">Std Dev: 6.87 (highest risk!) &nbsp;|&nbsp; Expected Return: 3.50 (lowest return)</div>
+      </button>
+
+      <div class="poll-submit">
+        <button class="btn" id="submitPoll" onclick="submitPoll()" style="opacity:0.5;pointer-events:none;">Submit Your Answer</button>
+      </div>
+
+      <div class="poll-result" id="pollResult"></div>
+    </div>
+
+    <div class="nav-buttons" id="step1Nav" style="visibility:hidden;">
+      <a href="module1_diversification.html" class="btn outline">&larr; Concept 1</a>
+      <button class="btn" onclick="goToStep(2)">See the Full Comparison &rarr;</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: The Answer -->
+  <div class="step-section" id="step2">
+    <div class="card">
+      <h2>The Surprising Answer: All Three Portfolios Compared</h2>
+      <p>Let's compute the actual portfolio risk for each pairing with C (50/50 split):</p>
+
+      <table>
+        <thead>
+          <tr><th>Scenario</th><th>C</th><th style="background:var(--accent)">C+D</th><th style="background:var(--purple)">C+E</th><th style="background:var(--highlight)">C+F</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>S1</td><td>-4</td><td class="highlight-cell">0.5</td><td class="highlight-cell">0.5</td><td class="highlight-cell">4.0</td></tr>
+          <tr><td>S2</td><td>3</td><td class="highlight-cell">7.0</td><td class="highlight-cell">0.5</td><td class="highlight-cell">3.0</td></tr>
+          <tr><td>S3</td><td>5</td><td class="highlight-cell">-0.5</td><td class="highlight-cell">6.0</td><td class="highlight-cell">5.5</td></tr>
+          <tr><td>S4</td><td>11</td><td class="highlight-cell">8.0</td><td class="highlight-cell">12.0</td><td class="highlight-cell">2.0</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Portfolio Statistics Comparison</h3>
+      <div class="comparison-grid">
+        <div class="comparison-card" style="border-color:var(--accent);">
+          <h4>Portfolio C+D</h4>
+          <p style="color:var(--muted);">D's own risk: 6.14</p>
+          <div class="big-number" style="color:var(--accent);">3.78</div>
+          <p>Portfolio Std Dev</p>
+          <p><small>Expected Return: 3.75</small></p>
+        </div>
+        <div class="comparison-card" style="border-color:var(--purple);">
+          <h4>Portfolio C+E</h4>
+          <p style="color:var(--muted);">E's own risk: 5.36</p>
+          <div class="big-number" style="color:var(--purple);">4.75</div>
+          <p>Portfolio Std Dev</p>
+          <p><small>Expected Return: 4.75</small></p>
+        </div>
+        <div class="comparison-card" style="border-color:var(--highlight);background:#f0fff4;">
+          <h4>Portfolio C+F</h4>
+          <p style="color:var(--muted);">F's own risk: 6.87 (highest!)</p>
+          <div class="big-number" style="color:var(--success);">1.29</div>
+          <p>Portfolio Std Dev</p>
+          <p><small>Expected Return: 3.63</small></p>
+        </div>
+      </div>
+
+      <div class="chart-container" style="max-width:700px;height:350px;">
+        <canvas id="comparisonBar"></canvas>
+      </div>
+
+      <div class="insight-box purple">
+        <strong>The ranking reverses!</strong> Project F has the <em>highest</em> individual risk (6.87), yet when combined with C it produces the <em>lowest</em> portfolio risk (1.29). Meanwhile, Project E has the <em>lowest</em> individual risk (5.36), yet its portfolio with C has the <em>highest</em> risk (4.75). Standard deviation alone is misleading.
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn outline" onclick="goToStep(1)">&larr; Back</button>
+      <button class="btn" onclick="goToStep(3)">Next: Why Does This Happen? &rarr;</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Why -->
+  <div class="step-section" id="step3">
+    <div class="card">
+      <h2>Understanding Why: How Returns Co-Move</h2>
+      <p>The key is not a project's own risk, but how its returns <strong>co-move</strong> with the existing portfolio. Select a pairing below to explore:</p>
+
+      <div class="toggle-group">
+        <button class="toggle-btn active" onclick="showPair('D')" id="togD">C + D</button>
+        <button class="toggle-btn" onclick="showPair('E')" id="togE">C + E</button>
+        <button class="toggle-btn" onclick="showPair('F')" id="togF">C + F</button>
+      </div>
+
+      <div class="chart-container" style="height:340px;max-width:700px;">
+        <canvas id="scenarioBars"></canvas>
+      </div>
+
+      <div id="pairInsight" class="insight-box">Select a pairing above to explore.</div>
+    </div>
+
+    <div class="card">
+      <h2>Check Your Understanding</h2>
+      <p>A new Project G has a standard deviation of 10 (very high). Should you automatically reject it from your portfolio?</p>
+      <button class="quiz-option" onclick="checkQuiz(this, false)">Yes &mdash; a project with such high risk will always increase portfolio risk.</button>
+      <button class="quiz-option" onclick="checkQuiz(this, true)">No &mdash; if G's returns strongly offset the existing portfolio, it could actually reduce portfolio risk.</button>
+      <button class="quiz-option" onclick="checkQuiz(this, false)">It depends only on G's expected return, not its correlation with the portfolio.</button>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn outline" onclick="goToStep(2)">&larr; Back</button>
+      <button class="btn" onclick="goToStep(4)">Next: Key Takeaway &rarr;</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step-section" id="step4">
+    <div class="card" style="text-align:center;padding:48px 32px;">
+      <h2 style="font-size:1.8rem;margin-bottom:20px;">Key Takeaway: Standard Deviation Alone is Misleading</h2>
+      <div style="max-width:750px;margin:0 auto;text-align:left;">
+        <div class="insight-box success" style="font-size:1.05rem;margin-bottom:20px;">
+          <strong>A project's individual standard deviation does NOT tell you how much risk it adds to (or removes from) your portfolio. What matters is how the project's returns co-move with your existing portfolio.</strong>
+        </div>
+        <div class="comparison-grid" style="margin-bottom:24px;">
+          <div class="comparison-card"><h4>Project D</h4><p style="color:var(--muted)">Own Risk: 6.14</p><p>Portfolio Risk: <strong style="color:var(--accent)">3.78</strong></p></div>
+          <div class="comparison-card"><h4>Project E</h4><p style="color:var(--muted)">Own Risk: 5.36</p><p>Portfolio Risk: <strong style="color:var(--purple)">4.75</strong></p></div>
+          <div class="comparison-card" style="border-color:var(--success);background:#f0fff4;"><h4>Project F</h4><p style="color:var(--muted)">Own Risk: 6.87 (highest!)</p><p>Portfolio Risk: <strong style="color:var(--success)">1.29</strong></p></div>
+        </div>
+        <ul style="margin-left:24px;margin-bottom:20px;">
+          <li style="margin-bottom:10px"><strong>Project E</strong> has the lowest individual risk, yet it produces the <em>riskiest</em> portfolio with C. Its returns tend to move <em>in the same direction</em> as C's.</li>
+          <li style="margin-bottom:10px"><strong>Project F</strong> has the highest individual risk, yet it produces the <em>least risky</em> portfolio with C. Its returns move <em>in the opposite direction</em> from C's.</li>
+          <li style="margin-bottom:10px">When evaluating a project, always ask: <em>"How does this project behave when my existing portfolio does well? When it does poorly?"</em></li>
+        </ul>
+        <div class="insight-box warning">
+          <strong>Next question:</strong> If different pairings give different risk-return trade-offs, is there a way to find the <em>best</em> possible combination? That's what the Efficient Frontier tells us in Concept 3.
+        </div>
+      </div>
+      <div style="margin-top:32px;">
+        <a href="module3_efficient_frontier.html" class="btn" style="font-size:1.1rem;padding:14px 36px;">Continue to Concept 3: Efficient Frontier &rarr;</a>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn outline" onclick="goToStep(3)">&larr; Back</button>
+      <div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const scenarios = ['S1','S2','S3','S4'];
+const prob = [0.25,0.25,0.25,0.25];
+const projects = { C:[-4,3,5,11], D:[5,11,-6,5], E:[5,-2,7,13], F:[12,3,6,-7] };
+
+function expReturn(r){return r.reduce((s,v,i)=>s+v*prob[i],0);}
+function variance(r){const mu=expReturn(r);return r.reduce((s,v,i)=>s+prob[i]*(v-mu)**2,0);}
+function stdDev(r){return Math.sqrt(variance(r));}
+function portfolio(a,b,w){return a.map((v,i)=>w*v+(1-w)*b[i]);}
+
+// POLL
+let pollChoice = null;
+function selectPoll(btn, choice) {
+  document.querySelectorAll('.poll-option').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  pollChoice = choice;
+  const sub = document.getElementById('submitPoll');
+  sub.style.opacity = '1'; sub.style.pointerEvents = 'auto';
+}
+
+function submitPoll() {
+  if (!pollChoice) return;
+  document.querySelectorAll('.poll-option').forEach(b => { b.disabled = true; b.style.pointerEvents = 'none'; });
+  document.getElementById('submitPoll').style.display = 'none';
+
+  // Mark correct/wrong
+  document.getElementById('pollF').classList.add('correct-answer');
+  if (pollChoice !== 'F') {
+    document.getElementById('poll' + pollChoice).classList.add('wrong-answer');
+  }
+
+  const res = document.getElementById('pollResult');
+  if (pollChoice === 'F') {
+    res.innerHTML = `<div class="insight-box success"><strong>Surprising but correct!</strong> Most people are drawn to E (lowest risk, highest return) or D. But Project F &mdash; despite having the <em>highest</em> individual risk (6.87) &mdash; actually produces the <em>lowest</em> portfolio risk (1.29) when combined with C. The reason? F's returns move in the <em>opposite direction</em> from C's, creating powerful risk offsetting. Let's see the full comparison on the next page.</div>`;
+  } else if (pollChoice === 'E') {
+    res.innerHTML = `<div class="insight-box warning"><strong>That's what most people pick!</strong> Project E looks great on paper &mdash; lowest risk (5.36) and highest return (5.75). But it actually produces the <em>highest</em> portfolio risk (4.75) when paired with C, because E and C's returns tend to move in the <em>same direction</em>. The correct answer is <strong>Project F</strong> &mdash; which produces a portfolio risk of just 1.29 despite having the highest individual risk. Let's explore why.</div>`;
+  } else {
+    res.innerHTML = `<div class="insight-box warning"><strong>Not the best choice for risk reduction.</strong> C+D gives a portfolio risk of 3.78 &mdash; decent but not the best. The correct answer is <strong>Project F</strong>. Despite having the highest individual risk (6.87), C+F produces a portfolio risk of just 1.29. The reason? F's returns move opposite to C's. Let's explore this surprising result.</div>`;
+  }
+  res.classList.add('show');
+  document.getElementById('step1Nav').style.visibility = 'visible';
+}
+
+// STEP 2 chart
+function initStep2() {
+  const pD = portfolio(projects.C, projects.D, 0.5);
+  const pE = portfolio(projects.C, projects.E, 0.5);
+  const pF = portfolio(projects.C, projects.F, 0.5);
+  new Chart(document.getElementById('comparisonBar').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: ['Individual Risk', 'Portfolio Risk (with C)'],
+      datasets: [
+        { label:'D', data:[stdDev(projects.D),stdDev(pD)], backgroundColor:['rgba(43,108,176,.4)','rgba(43,108,176,.9)'], borderRadius:6 },
+        { label:'E', data:[stdDev(projects.E),stdDev(pE)], backgroundColor:['rgba(128,90,213,.4)','rgba(128,90,213,.9)'], borderRadius:6 },
+        { label:'F', data:[stdDev(projects.F),stdDev(pF)], backgroundColor:['rgba(237,137,54,.4)','rgba(237,137,54,.9)'], borderRadius:6 }
+      ]
+    },
+    options: {
+      responsive:true,maintainAspectRatio:false,
+      plugins:{title:{display:true,text:'Individual Risk vs. Portfolio Risk (when paired with C)'},subtitle:{display:true,text:'Notice how the ranking reverses!'}},
+      scales:{y:{beginAtZero:true,title:{display:true,text:'Std. Deviation'}}}
+    }
+  });
+}
+
+// STEP 3
+let barsChart;
+const colors = { D:'#2b6cb0', E:'#805ad5', F:'#ed8936' };
+
+function showPair(partner) {
+  document.querySelectorAll('.toggle-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tog'+partner).classList.add('active');
+  const pData = projects[partner];
+  const color = colors[partner];
+
+  if(barsChart)barsChart.destroy();
+  const portR = portfolio(projects.C, pData, 0.5);
+  barsChart = new Chart(document.getElementById('scenarioBars').getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:scenarios,
+      datasets:[
+        {label:'Project C',data:projects.C,backgroundColor:'rgba(26,54,93,.6)',borderRadius:4},
+        {label:`Project ${partner}`,data:pData,backgroundColor:color+'99',borderRadius:4},
+        {label:`Portfolio C+${partner}`,data:portR,backgroundColor:'rgba(56,161,105,.85)',borderRadius:4}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{title:{display:true,text:`Returns by Scenario: C + ${partner}`}},scales:{y:{title:{display:true,text:'Return'}}}}
+  });
+
+  const sd=stdDev(portR).toFixed(2),sdP=stdDev(pData).toFixed(2);
+  const el=document.getElementById('pairInsight');
+  if(partner==='F'){
+    el.className='insight-box success';
+    el.innerHTML=`<strong>C + F: The Best Risk Reducer!</strong> Despite F having the highest individual risk (${sdP}), the portfolio risk drops to just ${sd}. Look at the chart: when C goes up, F tends to go down, and vice versa. This powerful offsetting is what keeps portfolio returns incredibly stable.`;
+  }else if(partner==='E'){
+    el.className='insight-box warning';
+    el.innerHTML=`<strong>C + E: Poor Diversification.</strong> E has the same individual risk as C (${sdP}), yet the portfolio risk is relatively high at ${sd}. The chart shows that C and E tend to move in the <em>same direction</em> &mdash; when C does well, E does well too. There's minimal offsetting.`;
+  }else{
+    el.className='insight-box';
+    el.innerHTML=`<strong>C + D: Moderate Diversification.</strong> D has individual risk of ${sdP}, and the portfolio risk is ${sd}. There's some offsetting (e.g., S1 and S3), but it's not as dramatic as with F.`;
+  }
+}
+
+function checkQuiz(btn,correct){
+  document.querySelectorAll('.quiz-option').forEach(b=>{b.classList.remove('correct','incorrect');b.disabled=true;});
+  const fb=document.getElementById('quizFeedback');
+  if(correct){
+    btn.classList.add('correct');fb.style.background='#f0fff4';fb.style.color='#276749';
+    fb.innerHTML='<strong>Correct!</strong> Just like Project F (Std Dev 6.87) produced the lowest portfolio risk (1.29) with C, a high-risk project can be a great portfolio addition if its returns offset the existing portfolio.';
+  }else{
+    btn.classList.add('incorrect');document.querySelectorAll('.quiz-option')[1].classList.add('correct');
+    fb.style.background='#fff5f5';fb.style.color='#c53030';
+    fb.innerHTML='<strong>Not quite.</strong> The correct answer is B. A project\'s individual standard deviation doesn\'t determine how it affects portfolio risk. What matters is how its returns co-move with the rest of the portfolio.';
+  }
+  fb.classList.add('show');
+}
+
+let currentStep=1;
+let inited={2:false,3:false};
+function goToStep(step){
+  document.querySelectorAll('.step-section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('step'+step).classList.add('active');
+  document.querySelectorAll('.step-circle').forEach((c,i)=>{c.classList.remove('active','completed');if(i+1===step)c.classList.add('active');else if(i+1<step)c.classList.add('completed');});
+  for(let i=1;i<=3;i++){const c=document.getElementById('conn'+i);if(c)c.classList.toggle('active',i<step);}
+  if(step>=2&&!inited[2]){setTimeout(()=>initStep2(),100);inited[2]=true;}
+  if(step>=3&&!inited[3]){setTimeout(()=>showPair('D'),100);inited[3]=true;}
+  currentStep=step;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
