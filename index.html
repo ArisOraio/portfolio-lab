@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio Analytics Lab</title>
+<style>
+  :root {
+    --primary: #1a365d;
+    --accent: #2b6cb0;
+    --bg: #f7fafc;
+    --card: #ffffff;
+    --text: #2d3748;
+    --muted: #718096;
+    --border: #e2e8f0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  .hero {
+    background: linear-gradient(135deg, #1a365d 0%, #2b6cb0 50%, #319795 100%);
+    color: white; text-align: center; padding: 60px 24px 50px;
+  }
+  .hero h1 { font-size: 2.4rem; margin-bottom: 12px; font-weight: 700; }
+  .hero p { font-size: 1.15rem; opacity: 0.9; max-width: 650px; margin: 0 auto; line-height: 1.6; }
+
+  .cards { display: flex; gap: 28px; max-width: 1000px; margin: -30px auto 60px; padding: 0 24px; flex-wrap: wrap; justify-content: center; }
+
+  .card {
+    background: var(--card); border-radius: 14px; padding: 32px 28px 28px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08); flex: 1 1 280px; max-width: 320px;
+    display: flex; flex-direction: column; transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none; color: var(--text); border: 2px solid transparent;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 8px 32px rgba(0,0,0,0.13); border-color: #319795; }
+
+  .card-num {
+    width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-weight: 700; font-size: 1.2rem; color: white; margin-bottom: 16px;
+  }
+  .card:nth-child(1) .card-num { background: #2b6cb0; }
+  .card:nth-child(2) .card-num { background: #805ad5; }
+  .card:nth-child(3) .card-num { background: #319795; }
+
+  .card h2 { font-size: 1.2rem; margin-bottom: 10px; line-height: 1.3; }
+  .card p { font-size: 0.95rem; color: var(--muted); line-height: 1.55; flex-grow: 1; }
+
+  .card-cta {
+    margin-top: 18px; padding: 10px 0; text-align: center; border-radius: 8px;
+    font-weight: 600; font-size: 0.95rem; color: white;
+  }
+  .card:nth-child(1) .card-cta { background: #2b6cb0; }
+  .card:nth-child(2) .card-cta { background: #805ad5; }
+  .card:nth-child(3) .card-cta { background: #319795; }
+
+  footer { text-align: center; padding: 24px; color: var(--muted); font-size: 0.85rem; }
+
+  @media (max-width: 700px) {
+    .hero h1 { font-size: 1.8rem; }
+    .cards { flex-direction: column; align-items: center; }
+    .card { max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Portfolio Analytics Lab</h1>
+  <p>Interactive modules exploring portfolio theory. Work through all three concepts to understand how diversification, risk contribution, and the efficient frontier shape investment decisions.</p>
+</div>
+
+<div class="cards">
+  <a class="card" href="module1_diversification.html">
+    <div class="card-num">1</div>
+    <h2>The Power of Diversification</h2>
+    <p>Discover how combining projects can reduce portfolio risk below the risk of any individual project.</p>
+    <div class="card-cta">Start Concept 1 &rarr;</div>
+  </a>
+
+  <a class="card" href="module2_risk_contribution.html">
+    <div class="card-num">2</div>
+    <h2>Risk Contribution</h2>
+    <p>Learn why a project's own risk is misleading &mdash; what truly matters is how it moves with the rest of your portfolio.</p>
+    <div class="card-cta">Start Concept 2 &rarr;</div>
+  </a>
+
+  <a class="card" href="module3_efficient_frontier.html">
+    <div class="card-num">3</div>
+    <h2>The Efficient Frontier</h2>
+    <p>Map every possible portfolio to find the best risk-return trade-offs no rational investor would want to be without.</p>
+    <div class="card-cta">Start Concept 3 &rarr;</div>
+  </a>
+</div>
+
+<footer>GEMBA &mdash; Portfolio Analytics Lab</footer>
+
+</body>
+</html>
