@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concept 1: The Power of Diversification</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --primary: #1a365d;
+    --accent: #2b6cb0;
+    --highlight: #ed8936;
+    --success: #38a169;
+    --danger: #e53e3e;
+    --bg: #f7fafc;
+    --card: #ffffff;
+    --text: #2d3748;
+    --muted: #718096;
+    --border: #e2e8f0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+
+  .top-nav {
+    background: var(--primary); color: white; padding: 12px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .top-nav .brand { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.5px; }
+  .nav-links a {
+    color: rgba(255,255,255,0.7); text-decoration: none; margin-left: 24px;
+    font-size: 0.9rem; padding: 6px 14px; border-radius: 6px; transition: all 0.2s;
+  }
+  .nav-links a:hover { background: rgba(255,255,255,0.1); color: white; }
+  .nav-links a.active { background: var(--accent); color: white; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+    color: white; padding: 48px 32px 40px; text-align: center;
+  }
+  .hero h1 { font-size: 2.2rem; margin-bottom: 8px; }
+  .hero .subtitle { font-size: 1.15rem; opacity: 0.9; max-width: 700px; margin: 0 auto; }
+  .hero .module-badge {
+    display: inline-block; background: var(--highlight); color: white;
+    font-size: 0.8rem; font-weight: 700; padding: 4px 14px; border-radius: 20px;
+    margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px;
+  }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+
+  .step-indicator { display: flex; justify-content: center; gap: 0; margin-bottom: 36px; }
+  .step-item { display: flex; align-items: center; gap: 0; }
+  .step-circle {
+    width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-weight: 700; font-size: 0.95rem; background: var(--border);
+    color: var(--muted); transition: all 0.3s; cursor: pointer;
+  }
+  .step-circle.active { background: var(--accent); color: white; }
+  .step-circle.completed { background: var(--success); color: white; }
+  .step-connector { width: 80px; height: 3px; background: var(--border); margin: 0 4px; transition: all 0.3s; }
+  .step-connector.active { background: var(--accent); }
+  .step-label { font-size: 0.75rem; color: var(--muted); text-align: center; margin-top: 6px; }
+  .step-item-wrap { display: flex; flex-direction: column; align-items: center; }
+
+  .card {
+    background: var(--card); border-radius: 12px; box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+    padding: 28px; margin-bottom: 24px; border: 1px solid var(--border);
+  }
+  .card h2 { color: var(--primary); margin-bottom: 16px; font-size: 1.35rem; }
+  .card h3 { color: var(--accent); margin-bottom: 12px; font-size: 1.1rem; }
+
+  .insight-box {
+    background: #ebf8ff; border-left: 4px solid var(--accent);
+    padding: 16px 20px; border-radius: 0 8px 8px 0; margin: 16px 0; font-size: 0.95rem;
+  }
+  .insight-box.warning { background: #fffaf0; border-left-color: var(--highlight); }
+  .insight-box.success { background: #f0fff4; border-left-color: var(--success); }
+  .insight-box strong { color: var(--primary); }
+
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.92rem; }
+  th { background: var(--primary); color: white; padding: 10px 14px; text-align: center; font-weight: 600; }
+  td { padding: 10px 14px; text-align: center; border-bottom: 1px solid var(--border); }
+  tr:nth-child(even) { background: #f7fafc; }
+  tr:hover { background: #edf2f7; }
+  .highlight-cell { font-weight: 700; color: var(--accent); }
+  .positive { color: var(--success); font-weight: 600; }
+  .negative { color: var(--danger); font-weight: 600; }
+
+  .chart-container { position: relative; width: 100%; max-width: 600px; margin: 20px auto; height: 350px; }
+
+  .slider-group {
+    display: flex; align-items: center; gap: 16px; margin: 16px 0; padding: 16px 20px;
+    background: #edf2f7; border-radius: 10px;
+  }
+  .slider-group label { font-weight: 600; min-width: 160px; color: var(--primary); }
+  .slider-group input[type="range"] { flex: 1; accent-color: var(--accent); height: 6px; }
+  .slider-group .val { font-weight: 700; color: var(--accent); min-width: 50px; text-align: right; font-size: 1.1rem; }
+
+  .metric-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 20px 0; }
+  .metric {
+    background: linear-gradient(135deg, #edf2f7, #e2e8f0); border-radius: 10px;
+    padding: 20px; text-align: center; transition: transform 0.2s;
+  }
+  .metric:hover { transform: translateY(-2px); }
+  .metric .label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .metric .value { font-size: 1.6rem; font-weight: 700; color: var(--primary); }
+  .metric .value.good { color: var(--success); }
+  .metric .value.bad { color: var(--danger); }
+  .metric .sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+
+  .btn {
+    display: inline-block; padding: 10px 24px; background: var(--accent); color: white;
+    border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s; text-decoration: none;
+  }
+  .btn:hover { background: var(--primary); transform: translateY(-1px); }
+  .btn.outline { background: transparent; color: var(--accent); border: 2px solid var(--accent); }
+  .btn.outline:hover { background: var(--accent); color: white; }
+
+  .step-section { display: none; animation: fadeIn 0.4s ease; }
+  .step-section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .nav-buttons { display: flex; justify-content: space-between; margin-top: 32px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 768px) { .two-col { grid-template-columns: 1fr; } }
+
+  .formula {
+    background: #2d3748; color: #a0f0a0; font-family: 'Courier New', monospace;
+    padding: 14px 20px; border-radius: 8px; margin: 12px 0; font-size: 0.92rem; overflow-x: auto;
+  }
+
+  .quiz-option {
+    display: block; width: 100%; text-align: left; padding: 12px 18px; margin: 8px 0;
+    border: 2px solid var(--border); border-radius: 8px; background: white;
+    cursor: pointer; font-size: 0.95rem; transition: all 0.2s;
+  }
+  .quiz-option:hover { border-color: var(--accent); background: #ebf8ff; }
+  .quiz-option.correct { border-color: var(--success); background: #f0fff4; }
+  .quiz-option.incorrect { border-color: var(--danger); background: #fff5f5; }
+  .quiz-feedback { margin-top: 12px; padding: 12px 16px; border-radius: 8px; display: none; }
+  .quiz-feedback.show { display: block; }
+
+  .pair-selector {
+    display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; align-items: center;
+  }
+  .pair-selector label { font-weight: 600; color: var(--primary); margin-right: 4px; }
+  .pair-selector select {
+    padding: 8px 16px; border-radius: 8px; border: 2px solid var(--accent);
+    font-size: 1rem; font-weight: 600; color: var(--primary); background: white; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="brand">Portfolio Analytics Lab</div>
+  <div class="nav-links">
+    <a href="module1_diversification.html" class="active">Concept 1: Diversification</a>
+    <a href="module2_risk_contribution.html">Concept 2: Risk Contribution</a>
+    <a href="module3_efficient_frontier.html">Concept 3: Efficient Frontier</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="module-badge">Concept 1 of 3</div>
+  <h1>The Power of Diversification</h1>
+  <p class="subtitle">Discover how combining projects can reduce portfolio risk below the risk of any individual project</p>
+</div>
+
+<div class="container">
+  <div class="step-indicator">
+    <div class="step-item-wrap"><div class="step-circle active" onclick="goToStep(1)">1</div><div class="step-label">The Setup</div></div>
+    <div class="step-item"><div class="step-connector" id="conn1"></div></div>
+    <div class="step-item-wrap"><div class="step-circle" id="sc2" onclick="goToStep(2)">2</div><div class="step-label">Combine</div></div>
+    <div class="step-item"><div class="step-connector" id="conn2"></div></div>
+    <div class="step-item-wrap"><div class="step-circle" id="sc3" onclick="goToStep(3)">3</div><div class="step-label">Explore</div></div>
+    <div class="step-item"><div class="step-connector" id="conn3"></div></div>
+    <div class="step-item-wrap"><div class="step-circle" id="sc4" onclick="goToStep(4)">4</div><div class="step-label">Key Insight</div></div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="step-section active" id="step1">
+    <div class="card">
+      <h2>Meet the Four Projects</h2>
+      <p>Your company is evaluating four projects (C, D, E, F). The future is uncertain, and we model that uncertainty using four equally likely scenarios (S1 through S4). Each project delivers a different return depending on which scenario materialises.</p>
+      <p style="margin-top:12px;">Consider <strong>Project C</strong> as an example. If Scenario 1 occurs, Project C will lose money (return of -4). If Scenario 2 occurs, it earns a modest 3. In Scenario 3 it earns 5, and in the best case, Scenario 4, it delivers a strong return of 11. Because each scenario is equally likely (25% probability), Project C's expected return is the simple average: <strong>(-4 + 3 + 5 + 11) / 4 = 3.75</strong>. However, the wide spread of outcomes means Project C also carries meaningful risk.</p>
+      <p style="margin-top:12px;">The same logic applies to each of the other projects. Let's examine all four together:</p>
+
+      <table id="projectTable">
+        <thead>
+          <tr><th>Scenario</th><th>Probability</th><th>Project C</th><th>Project D</th><th>Project E</th><th>Project F</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>S1</td><td>25%</td><td class="negative">-4</td><td class="positive">5</td><td class="positive">5</td><td class="positive">12</td></tr>
+          <tr><td>S2</td><td>25%</td><td class="positive">3</td><td class="positive">11</td><td class="negative">-2</td><td class="positive">3</td></tr>
+          <tr><td>S3</td><td>25%</td><td class="positive">5</td><td class="negative">-6</td><td class="positive">7</td><td class="positive">6</td></tr>
+          <tr><td>S4</td><td>25%</td><td class="positive">11</td><td class="positive">5</td><td class="positive">13</td><td class="negative">-7</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Summary Statistics for Each Project</h3>
+      <div class="metric-cards" id="individualMetrics"></div>
+
+      <div class="chart-container" style="height:300px; max-width: 700px;">
+        <canvas id="barChart"></canvas>
+      </div>
+
+      <div class="insight-box warning">
+        <strong>Notice:</strong> Projects C and D have the same expected return (3.75) but different risk levels. Project F has the highest risk (Std Dev = 6.87) among all. Which project would you choose if you could only pick one?
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <div></div>
+      <button class="btn" onclick="goToStep(2)">Next: Combine Two Projects &rarr;</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step-section" id="step2">
+    <div class="card">
+      <h2>What Happens When We Combine C and D?</h2>
+      <p>Instead of choosing one project, let's invest <strong>50% in C</strong> and <strong>50% in D</strong>. The portfolio return in each scenario is the weighted average:</p>
+
+      <div class="formula">Portfolio Return = 0.5 &times; Return_C + 0.5 &times; Return_D</div>
+
+      <table>
+        <thead>
+          <tr><th>Scenario</th><th>Project C</th><th>Project D</th><th style="background:var(--accent)">Portfolio (C+D)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>S1</td><td class="negative">-4</td><td class="positive">5</td><td class="highlight-cell">0.5</td></tr>
+          <tr><td>S2</td><td class="positive">3</td><td class="positive">11</td><td class="highlight-cell">7.0</td></tr>
+          <tr><td>S3</td><td class="positive">5</td><td class="negative">-6</td><td class="highlight-cell">-0.5</td></tr>
+          <tr><td>S4</td><td class="positive">11</td><td class="positive">5</td><td class="highlight-cell">8.0</td></tr>
+        </tbody>
+      </table>
+
+      <h3>The Diversification Effect</h3>
+      <div class="two-col">
+        <div>
+          <div class="metric-cards" style="grid-template-columns: 1fr;">
+            <div class="metric">
+              <div class="label">Portfolio Expected Return</div>
+              <div class="value">3.75</div>
+              <div class="sub">Same as each project individually!</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="metric-cards" style="grid-template-columns: 1fr;">
+            <div class="metric">
+              <div class="label">Portfolio Std. Deviation</div>
+              <div class="value good">3.78</div>
+              <div class="sub">Down from 5.36 (C) and 6.14 (D)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="insight-box success">
+        <strong>The magic of diversification:</strong> The portfolio's expected return stays at 3.75 (the weighted average). But the portfolio's risk (3.78) is <em>lower</em> than <em>either</em> project's individual risk (C: 5.36, D: 6.14). How is this possible?
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Why Does Risk Drop? The Offsetting Effect</h2>
+      <p>The key is that C and D don't always move in the same direction. Look at the chart below &mdash; in each scenario, the bars for C and D often point in opposite directions, and the green portfolio bar stays moderate:</p>
+      <div class="chart-container" style="max-width: 700px; height: 340px;">
+        <canvas id="groupedBar"></canvas>
+      </div>
+      <div class="insight-box">
+        <strong>Scenario by scenario:</strong> In S1, C loses (-4) but D gains (+5) &mdash; D cushions C's loss, and the portfolio is only 0.5. In S3, C gains (+5) but D loses (-6) &mdash; C cushions D's loss, and the portfolio is only -0.5. This <em>offsetting</em> between the two projects is what keeps the portfolio returns stable and drives risk down. The portfolio never hits the extreme highs or extreme lows of either individual project.
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn outline" onclick="goToStep(1)">&larr; Back</button>
+      <button class="btn" onclick="goToStep(3)">Next: Explore Any Pair &rarr;</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Interactive - pick ANY two projects -->
+  <div class="step-section" id="step3">
+    <div class="card">
+      <h2>Explore: Pick Any Two Projects</h2>
+      <p>Now it's your turn! Choose <strong>any two projects</strong> to combine, then use the slider to adjust the allocation between them. Watch how the portfolio's risk and return change in real time.</p>
+
+      <div class="pair-selector">
+        <label>First Project:</label>
+        <select id="projA" onchange="onPairChange()">
+          <option value="C" selected>Project C</option>
+          <option value="D">Project D</option>
+          <option value="E">Project E</option>
+          <option value="F">Project F</option>
+        </select>
+        <label style="margin-left:16px;">Second Project:</label>
+        <select id="projB" onchange="onPairChange()">
+          <option value="C">Project C</option>
+          <option value="D" selected>Project D</option>
+          <option value="E">Project E</option>
+          <option value="F">Project F</option>
+        </select>
+      </div>
+
+      <div class="slider-group">
+        <label>Weight in <span id="wAName">C</span>: <span id="wCLabel">50%</span></label>
+        <input type="range" id="wCSlider" min="0" max="100" value="50" oninput="updateWeights()">
+        <div class="val" id="wDLabel">D: 50%</div>
+      </div>
+
+      <div class="metric-cards" id="dynamicMetrics"></div>
+
+      <div class="two-col">
+        <div class="chart-container" style="height: 320px; max-width: 100%;">
+          <canvas id="riskReturnCurve"></canvas>
+        </div>
+        <div class="chart-container" style="height: 320px; max-width: 100%;">
+          <canvas id="scenarioLines"></canvas>
+        </div>
+      </div>
+
+      <div class="insight-box success" id="weightInsight">
+        Pick two projects and adjust the slider to explore!
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Quick Check</h2>
+      <p>Based on what you've seen, which statement is correct?</p>
+      <button class="quiz-option" onclick="checkQuiz(this, false)">A portfolio's risk is always the weighted average of individual project risks.</button>
+      <button class="quiz-option" onclick="checkQuiz(this, true)">Diversification can reduce portfolio risk below the weighted average of individual project risks.</button>
+      <button class="quiz-option" onclick="checkQuiz(this, false)">Combining two projects always doubles the risk.</button>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn outline" onclick="goToStep(2)">&larr; Back</button>
+      <button class="btn" onclick="goToStep(4)">Next: Key Takeaway &rarr;</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step-section" id="step4">
+    <div class="card" style="text-align:center; padding: 48px 32px;">
+      <h2 style="font-size:1.8rem; margin-bottom: 20px;">Key Takeaway: The Power of Diversification</h2>
+
+      <div style="max-width: 700px; margin: 0 auto; text-align: left;">
+        <div class="insight-box success" style="font-size: 1.05rem; margin-bottom: 20px;">
+          <strong>When you combine projects whose returns don't move perfectly together, the portfolio risk is reduced below the weighted average of individual risks &mdash; sometimes dramatically.</strong>
+        </div>
+
+        <p style="margin-bottom: 16px;">This is why diversification is called the only "free lunch" in finance. You get:</p>
+
+        <ul style="margin-left: 24px; margin-bottom: 20px;">
+          <li style="margin-bottom:8px"><strong>Expected return</strong> = weighted average of individual returns (no reduction)</li>
+          <li style="margin-bottom:8px"><strong>Risk (Std. Dev.)</strong> = typically <em>less than</em> the weighted average of individual risks</li>
+          <li style="margin-bottom:8px">The more the project returns <strong>offset each other</strong> (low or negative correlation), the greater the risk reduction</li>
+        </ul>
+
+        <div class="insight-box warning">
+          <strong>But wait...</strong> not all project combinations reduce risk equally. Some pairs offset each other better than others. This leads us to the next concept: understanding each project's <em>risk contribution</em> to the portfolio.
+        </div>
+      </div>
+
+      <div style="margin-top: 32px;">
+        <a href="module2_risk_contribution.html" class="btn" style="font-size: 1.1rem; padding: 14px 36px;">Continue to Concept 2: Risk Contribution &rarr;</a>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn outline" onclick="goToStep(3)">&larr; Back</button>
+      <div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const scenarios = ['S1','S2','S3','S4'];
+const prob = [0.25, 0.25, 0.25, 0.25];
+const projects = {
+  C: [-4, 3, 5, 11],
+  D: [5, 11, -6, 5],
+  E: [5, -2, 7, 13],
+  F: [12, 3, 6, -7]
+};
+
+function expReturn(r) { return r.reduce((s, v, i) => s + v * prob[i], 0); }
+function variance(r) { const mu = expReturn(r); return r.reduce((s, v, i) => s + prob[i] * (v - mu) ** 2, 0); }
+function stdDev(r) { return Math.sqrt(variance(r)); }
+function portfolioReturns(a, b, w) { return a.map((v, i) => w * v + (1 - w) * b[i]); }
+
+// STEP 1
+function renderIndividualMetrics() {
+  const c = document.getElementById('individualMetrics');
+  let html = '';
+  for (const [name, ret] of Object.entries(projects)) {
+    html += `<div class="metric"><div class="label">Project ${name}</div><div class="value">${expReturn(ret).toFixed(2)}</div><div class="sub">Std Dev: ${stdDev(ret).toFixed(2)}</div></div>`;
+  }
+  c.innerHTML = html;
+}
+
+function renderBarChart() {
+  new Chart(document.getElementById('barChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: ['Project C', 'Project D', 'Project E', 'Project F'],
+      datasets: [
+        { label: 'Expected Return', data: Object.values(projects).map(r => expReturn(r)), backgroundColor: '#2b6cb0', borderRadius: 6 },
+        { label: 'Std. Deviation (Risk)', data: Object.values(projects).map(r => stdDev(r)), backgroundColor: '#ed8936', borderRadius: 6 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top' }, title: { display: true, text: 'Risk vs. Return for Each Project' } },
+      scales: { y: { beginAtZero: true, title: { display: true, text: 'Value' } } }
+    }
+  });
+}
+
+// STEP 2
+function renderGroupedBar() {
+  const portCD = portfolioReturns(projects.C, projects.D, 0.5);
+  new Chart(document.getElementById('groupedBar').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: scenarios,
+      datasets: [
+        { label: 'Project C', data: projects.C, backgroundColor: 'rgba(43,108,176,0.7)', borderRadius: 4 },
+        { label: 'Project D', data: projects.D, backgroundColor: 'rgba(237,137,54,0.7)', borderRadius: 4 },
+        { label: 'Portfolio (C+D)', data: portCD, backgroundColor: 'rgba(56,161,105,0.85)', borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { title: { display: true, text: 'Returns by Scenario: Notice How C and D Offset Each Other' } },
+      scales: { y: { title: { display: true, text: 'Return' } } }
+    }
+  });
+}
+
+// STEP 3: Fully dynamic pair selection
+let riskReturnChart, scenarioChart;
+let selectedA = 'C', selectedB = 'D';
+
+function onPairChange() {
+  const a = document.getElementById('projA').value;
+  const b = document.getElementById('projB').value;
+  if (a === b) {
+    // Auto-fix: pick a different one
+    const opts = ['C','D','E','F'].filter(x => x !== a);
+    document.getElementById('projB').value = opts[0];
+  }
+  selectedA = document.getElementById('projA').value;
+  selectedB = document.getElementById('projB').value;
+  document.getElementById('wAName').textContent = selectedA;
+  document.getElementById('wCLabel').textContent = '50%';
+  document.getElementById('wDLabel').textContent = selectedB + ': 50%';
+  document.getElementById('wCSlider').value = 50;
+  rebuildStep3Charts();
+}
+
+function rebuildStep3Charts() {
+  if (riskReturnChart) riskReturnChart.destroy();
+  if (scenarioChart) scenarioChart.destroy();
+
+  const rA = projects[selectedA], rB = projects[selectedB];
+
+  // Risk-return curve
+  const curveData = [];
+  for (let w = 0; w <= 100; w += 2) {
+    const wA = w / 100;
+    const pr = portfolioReturns(rA, rB, wA);
+    curveData.push({ x: stdDev(pr), y: expReturn(pr) });
+  }
+
+  // Compute y-axis range
+  const allY = curveData.map(d => d.y);
+  const yMin = Math.min(...allY) - 0.3;
+  const yMax = Math.max(...allY) + 0.3;
+
+  const ctx1 = document.getElementById('riskReturnCurve').getContext('2d');
+  riskReturnChart = new Chart(ctx1, {
+    type: 'scatter',
+    data: {
+      datasets: [
+        { label: 'Risk-Return Curve', data: curveData, showLine: true, borderColor: '#a0aec0', backgroundColor: 'transparent', pointRadius: 0, borderWidth: 2 },
+        { label: `100% ${selectedA}`, data: [{ x: stdDev(rA), y: expReturn(rA) }], backgroundColor: '#2b6cb0', pointRadius: 10, pointStyle: 'triangle' },
+        { label: `100% ${selectedB}`, data: [{ x: stdDev(rB), y: expReturn(rB) }], backgroundColor: '#ed8936', pointRadius: 10, pointStyle: 'triangle' },
+        { label: 'Current Mix', data: [{ x: 0, y: 0 }], backgroundColor: '#e53e3e', pointRadius: 12, pointStyle: 'star' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { title: { display: true, text: `Risk vs. Return (${selectedA}+${selectedB} mixes)` } },
+      scales: {
+        x: { title: { display: true, text: 'Risk (Std Dev)' }, min: 0 },
+        y: { title: { display: true, text: 'Expected Return' }, min: yMin, max: yMax }
+      }
+    }
+  });
+
+  // Scenario bars
+  const pr50 = portfolioReturns(rA, rB, 0.5);
+  const ctx2 = document.getElementById('scenarioLines').getContext('2d');
+  scenarioChart = new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: scenarios,
+      datasets: [
+        { label: `Project ${selectedA}`, data: [...rA], backgroundColor: 'rgba(43,108,176,0.6)', borderRadius: 4 },
+        { label: `Project ${selectedB}`, data: [...rB], backgroundColor: 'rgba(237,137,54,0.6)', borderRadius: 4 },
+        { label: 'Portfolio', data: [...pr50], backgroundColor: 'rgba(56,161,105,0.85)', borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { title: { display: true, text: 'Scenario Returns at Current Weights' } },
+      scales: { y: { title: { display: true, text: 'Return' } } }
+    }
+  });
+
+  updateWeights();
+}
+
+function updateWeights() {
+  const wC = parseInt(document.getElementById('wCSlider').value);
+  const wB = 100 - wC;
+  document.getElementById('wCLabel').textContent = wC + '%';
+  document.getElementById('wDLabel').textContent = selectedB + ': ' + wB + '%';
+
+  const wA = wC / 100;
+  const rA = projects[selectedA], rB = projects[selectedB];
+  const pr = portfolioReturns(rA, rB, wA);
+  const mu = expReturn(pr);
+  const sd = stdDev(pr);
+  const avgSD = wA * stdDev(rA) + (1 - wA) * stdDev(rB);
+  const reduction = avgSD > 0 ? ((avgSD - sd) / avgSD * 100) : 0;
+
+  document.getElementById('dynamicMetrics').innerHTML = `
+    <div class="metric"><div class="label">Portfolio Return</div><div class="value">${mu.toFixed(2)}</div><div class="sub">Weighted avg of returns</div></div>
+    <div class="metric"><div class="label">Portfolio Risk</div><div class="value ${sd < avgSD ? 'good' : ''}">${sd.toFixed(2)}</div><div class="sub">Actual std. deviation</div></div>
+    <div class="metric"><div class="label">Weighted Avg Risk</div><div class="value">${avgSD.toFixed(2)}</div><div class="sub">If no diversification benefit</div></div>
+    <div class="metric"><div class="label">Risk Reduction</div><div class="value good">${reduction > 0 ? reduction.toFixed(1) + '%' : '0%'}</div><div class="sub">Diversification benefit</div></div>
+  `;
+
+  if (riskReturnChart) {
+    riskReturnChart.data.datasets[3].data = [{ x: sd, y: mu }];
+    riskReturnChart.update('none');
+  }
+
+  if (scenarioChart) {
+    scenarioChart.data.datasets[0].data = rA.map(v => v * wA);
+    scenarioChart.data.datasets[1].data = rB.map(v => v * (1 - wA));
+    scenarioChart.data.datasets[2].data = pr;
+    scenarioChart.update('none');
+  }
+
+  const el = document.getElementById('weightInsight');
+  if (wC === 0 || wC === 100) {
+    el.className = 'insight-box warning';
+    el.innerHTML = `<strong>No diversification!</strong> You're invested 100% in a single project. Move the slider to see the benefit of combining projects.`;
+  } else if (reduction > 30) {
+    el.className = 'insight-box success';
+    el.innerHTML = `<strong>Strong diversification!</strong> The portfolio risk (${sd.toFixed(2)}) is ${reduction.toFixed(1)}% lower than the weighted average of individual risks (${avgSD.toFixed(2)}). The offsetting returns are really helping here! Try different pairs to compare.`;
+  } else {
+    el.className = 'insight-box';
+    el.innerHTML = `<strong>Diversification at work:</strong> Portfolio risk (${sd.toFixed(2)}) is ${reduction.toFixed(1)}% lower than the naive weighted average (${avgSD.toFixed(2)}). Try selecting different project pairs to see how the effect varies!`;
+  }
+}
+
+function checkQuiz(btn, correct) {
+  document.querySelectorAll('.quiz-option').forEach(b => { b.classList.remove('correct','incorrect'); b.disabled = true; });
+  const fb = document.getElementById('quizFeedback');
+  if (correct) {
+    btn.classList.add('correct');
+    fb.style.background = '#f0fff4'; fb.style.color = '#276749';
+    fb.innerHTML = '<strong>Correct!</strong> Because returns offset each other, the portfolio risk is reduced below what you\'d get from a simple weighted average of individual risks. This is the core of diversification.';
+  } else {
+    btn.classList.add('incorrect');
+    document.querySelectorAll('.quiz-option')[1].classList.add('correct');
+    fb.style.background = '#fff5f5'; fb.style.color = '#c53030';
+    fb.innerHTML = '<strong>Not quite.</strong> The correct answer is B. Portfolio risk is NOT the weighted average of individual risks &mdash; it can be much lower when returns offset each other.';
+  }
+  fb.classList.add('show');
+}
+
+// NAV
+let currentStep = 1;
+let chartsInit = { 2: false, 3: false };
+
+function goToStep(step) {
+  document.querySelectorAll('.step-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('step' + step).classList.add('active');
+  document.querySelectorAll('.step-circle').forEach((c, i) => {
+    c.classList.remove('active','completed');
+    if (i + 1 === step) c.classList.add('active');
+    else if (i + 1 < step) c.classList.add('completed');
+  });
+  for (let i = 1; i <= 3; i++) { const c = document.getElementById('conn'+i); if (c) c.classList.toggle('active', i < step); }
+
+  if (step >= 2 && !chartsInit[2]) { setTimeout(() => renderGroupedBar(), 100); chartsInit[2] = true; }
+  if (step >= 3 && !chartsInit[3]) { setTimeout(() => rebuildStep3Charts(), 100); chartsInit[3] = true; }
+
+  currentStep = step;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+renderIndividualMetrics();
+renderBarChart();
+</script>
+</body>
+</html>
