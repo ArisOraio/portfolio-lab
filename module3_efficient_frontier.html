@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concept 3: The Efficient Frontier</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root { --primary:#1a365d;--accent:#2b6cb0;--highlight:#ed8936;--success:#38a169;--danger:#e53e3e;--purple:#805ad5;--teal:#319795;--bg:#f7fafc;--card:#fff;--text:#2d3748;--muted:#718096;--border:#e2e8f0; }
+  * { margin:0;padding:0;box-sizing:border-box; }
+  body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6; }
+  .top-nav { background:var(--primary);color:#fff;padding:12px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.15); }
+  .top-nav .brand { font-size:1.1rem;font-weight:700; }
+  .nav-links a { color:rgba(255,255,255,.7);text-decoration:none;margin-left:24px;font-size:.9rem;padding:6px 14px;border-radius:6px;transition:all .2s; }
+  .nav-links a:hover { background:rgba(255,255,255,.1);color:#fff; }
+  .nav-links a.active { background:var(--teal);color:#fff; }
+  .hero { background:linear-gradient(135deg,#234e52 0%,var(--teal) 50%,var(--accent) 100%);color:#fff;padding:48px 32px 40px;text-align:center; }
+  .hero h1 { font-size:2.2rem;margin-bottom:8px; }
+  .hero .subtitle { font-size:1.15rem;opacity:.9;max-width:750px;margin:0 auto; }
+  .hero .module-badge { display:inline-block;background:var(--highlight);color:#fff;font-size:.8rem;font-weight:700;padding:4px 14px;border-radius:20px;margin-bottom:12px;text-transform:uppercase;letter-spacing:1px; }
+  .container { max-width:1200px;margin:0 auto;padding:32px 24px; }
+  .step-indicator { display:flex;justify-content:center;gap:0;margin-bottom:36px; }
+  .step-item { display:flex;align-items:center; }
+  .step-circle { width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.95rem;background:var(--border);color:var(--muted);transition:all .3s;cursor:pointer; }
+  .step-circle.active { background:var(--teal);color:#fff; }
+  .step-circle.completed { background:var(--success);color:#fff; }
+  .step-connector { width:100px;height:3px;background:var(--border);margin:0 4px;transition:all .3s; }
+  .step-connector.active { background:var(--teal); }
+  .step-label { font-size:.75rem;color:var(--muted);text-align:center;margin-top:6px; }
+  .step-item-wrap { display:flex;flex-direction:column;align-items:center; }
+  .card { background:var(--card);border-radius:12px;box-shadow:0 1px 6px rgba(0,0,0,.08);padding:28px;margin-bottom:24px;border:1px solid var(--border); }
+  .card h2 { color:var(--primary);margin-bottom:16px;font-size:1.35rem; }
+  .card h3 { color:var(--teal);margin-bottom:12px;font-size:1.1rem; }
+  .insight-box { background:#e6fffa;border-left:4px solid var(--teal);padding:16px 20px;border-radius:0 8px 8px 0;margin:16px 0;font-size:.95rem; }
+  .insight-box.warning { background:#fffaf0;border-left-color:var(--highlight); }
+  .insight-box.success { background:#f0fff4;border-left-color:var(--success); }
+  .insight-box.blue { background:#ebf8ff;border-left-color:var(--accent); }
+  .insight-box strong { color:var(--primary); }
+  table { width:100%;border-collapse:collapse;margin:16px 0;font-size:.92rem; }
+  th { background:var(--primary);color:#fff;padding:10px 14px;text-align:center;font-weight:600; }
+  td { padding:10px 14px;text-align:center;border-bottom:1px solid var(--border); }
+  tr:nth-child(even) { background:#f7fafc; }
+  tr:hover { background:#edf2f7; }
+  .chart-container { position:relative;width:100%;max-width:700px;margin:20px auto;height:400px; }
+  .metric-cards { display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:20px 0; }
+  .metric { background:linear-gradient(135deg,#edf2f7,#e2e8f0);border-radius:10px;padding:20px;text-align:center;transition:transform .2s; }
+  .metric:hover { transform:translateY(-2px); }
+  .metric .label { font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px; }
+  .metric .value { font-size:1.6rem;font-weight:700;color:var(--primary); }
+  .metric .value.good { color:var(--success); }
+  .metric .value.teal { color:var(--teal); }
+  .metric .sub { font-size:.8rem;color:var(--muted);margin-top:4px; }
+  .btn { display:inline-block;padding:10px 24px;background:var(--teal);color:#fff;border:none;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;transition:all .2s;text-decoration:none; }
+  .btn:hover { background:var(--primary);transform:translateY(-1px); }
+  .btn.outline { background:transparent;color:var(--teal);border:2px solid var(--teal); }
+  .btn.outline:hover { background:var(--teal);color:#fff; }
+  .step-section { display:none;animation:fadeIn .4s ease; }
+  .step-section.active { display:block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)} }
+  .nav-buttons { display:flex;justify-content:space-between;margin-top:32px; }
+  .two-col { display:grid;grid-template-columns:1fr 1fr;gap:24px; }
+  @media(max-width:768px){.two-col{grid-template-columns:1fr;}}
+  .slider-group { display:flex;align-items:center;gap:16px;margin:16px 0;padding:16px 20px;background:#edf2f7;border-radius:10px; }
+  .slider-group label { font-weight:600;min-width:180px;color:var(--primary); }
+  .slider-group input[type="range"] { flex:1;accent-color:var(--teal);height:6px; }
+  .slider-group .val { font-weight:700;color:var(--teal);min-width:50px;text-align:right;font-size:1.1rem; }
+  .formula { background:#2d3748;color:#81e6d9;font-family:'Courier New',monospace;padding:14px 20px;border-radius:8px;margin:12px 0;font-size:.92rem;overflow-x:auto; }
+  .quiz-option { display:block;width:100%;text-align:left;padding:12px 18px;margin:8px 0;border:2px solid var(--border);border-radius:8px;background:#fff;cursor:pointer;font-size:.95rem;transition:all .2s; }
+  .quiz-option:hover { border-color:var(--teal);background:#e6fffa; }
+  .quiz-option.correct { border-color:var(--success);background:#f0fff4; }
+  .quiz-option.incorrect { border-color:var(--danger);background:#fff5f5; }
+  .quiz-feedback { margin-top:12px;padding:12px 16px;border-radius:8px;display:none; }
+  .quiz-feedback.show { display:block; }
+
+  .project-checkbox-group { display:flex;gap:16px;flex-wrap:wrap;margin:16px 0; }
+  .project-checkbox { display:flex;align-items:center;gap:8px;padding:10px 18px;border:2px solid var(--border);border-radius:8px;cursor:pointer;font-weight:600;transition:all .2s;user-select:none; }
+  .project-checkbox:hover { border-color:var(--teal); }
+  .project-checkbox.checked { background:var(--teal);color:#fff;border-color:var(--teal); }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="brand">Portfolio Analytics Lab</div>
+  <div class="nav-links">
+    <a href="module1_diversification.html">Concept 1: Diversification</a>
+    <a href="module2_risk_contribution.html">Concept 2: Risk Contribution</a>
+    <a href="module3_efficient_frontier.html" class="active">Concept 3: Efficient Frontier</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="module-badge">Concept 3 of 3</div>
+  <h1>The Efficient Frontier</h1>
+  <p class="subtitle">Mapping every possible portfolio to find the best risk-return trade-offs &mdash; the portfolios no rational investor would want to be without</p>
+</div>
+
+<div class="container">
+  <div class="step-indicator">
+    <div class="step-item-wrap"><div class="step-circle active" onclick="goToStep(1)">1</div><div class="step-label">One Pair</div></div>
+    <div class="step-item"><div class="step-connector" id="conn1"></div></div>
+    <div class="step-item-wrap"><div class="step-circle" id="sc2" onclick="goToStep(2)">2</div><div class="step-label">Your Portfolio</div></div>
+    <div class="step-item"><div class="step-connector" id="conn2"></div></div>
+    <div class="step-item-wrap"><div class="step-circle" id="sc3" onclick="goToStep(3)">3</div><div class="step-label">Key Insight</div></div>
+  </div>
+
+  <!-- STEP 1: One pair C+F -->
+  <div class="step-section active" id="step1">
+    <div class="card">
+      <h2>Step 1: Map All Mixes of C and F</h2>
+      <p>From Concept 2, we learned that C+F is the best risk-reducing pair. But what if we don't split 50/50? Let's compute the risk and return for <strong>every possible weight</strong> from 0% C (100% F) to 100% C (0% F):</p>
+
+      <div class="formula">Portfolio Return in scenario s = w<sub>C</sub> &times; Return_C(s) + (1 - w<sub>C</sub>) &times; Return_F(s)</div>
+
+      <div class="slider-group">
+        <label>Weight in C: <span id="wLabel">50%</span></label>
+        <input type="range" id="wSlider" min="0" max="100" value="50" oninput="updateSinglePair()">
+        <div class="val" id="fLabel">F: 50%</div>
+      </div>
+
+      <div class="metric-cards" id="singlePairMetrics"></div>
+
+      <div class="chart-container" style="height:380px;">
+        <canvas id="singleCurveChart"></canvas>
+      </div>
+
+      <div class="insight-box" id="singlePairInsight">Adjust the slider to explore different allocations between C and F.</div>
+
+      <h3>Data Table: All Weight Combinations</h3>
+      <table style="max-width:600px;margin:0 auto;" id="weightTable">
+        <thead><tr><th>w<sub>C</sub></th><th>w<sub>F</sub></th><th>Expected Return</th><th>Std Dev (Risk)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="nav-buttons">
+      <a href="module2_risk_contribution.html" class="btn outline">&larr; Concept 2</a>
+      <button class="btn" onclick="goToStep(2)">Next: Build Your Own Portfolio &rarr;</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Student selects projects and sees frontier -->
+  <div class="step-section" id="step2">
+    <div class="card">
+      <h2>Step 2: Build Your Portfolio &amp; Find the Efficient Frontier</h2>
+      <p>Now select <strong>2 or 3 projects</strong> below. If you select 2, we'll plot all possible weight combinations for that pair. If you select 3, we'll plot <strong>all possible three-asset portfolios</strong> by varying the weights across all three projects (where the weights sum to 100%):</p>
+
+      <div class="project-checkbox-group">
+        <div class="project-checkbox checked" id="chkC" onclick="toggleProject('C')">Project C (Ret: 3.75, Risk: 5.36)</div>
+        <div class="project-checkbox" id="chkD" onclick="toggleProject('D')">Project D (Ret: 3.75, Risk: 6.14)</div>
+        <div class="project-checkbox" id="chkE" onclick="toggleProject('E')">Project E (Ret: 5.75, Risk: 5.36)</div>
+        <div class="project-checkbox checked" id="chkF" onclick="toggleProject('F')">Project F (Ret: 3.50, Risk: 6.87)</div>
+      </div>
+
+      <div id="selectionMsg" class="insight-box" style="margin-bottom:20px;">
+        Currently showing all portfolios for: <strong>C and F</strong>.
+      </div>
+
+      <div class="chart-container" style="height:450px;max-width:800px;">
+        <canvas id="portfolioChart"></canvas>
+      </div>
+
+      <div class="insight-box success">
+        <strong>The Efficient Frontier</strong> is the upper-left boundary of all possible portfolios. Any portfolio <em>below</em> the frontier is <strong>dominated</strong> &mdash; you could get either higher return at the same risk, or lower risk at the same return, by moving to the frontier.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Explore: Where Would You Invest?</h2>
+      <p>Use the slider to move along the Efficient Frontier and see the trade-off between risk and return:</p>
+
+      <div class="slider-group">
+        <label>Risk Appetite: <span id="appetiteLabel">Medium</span></label>
+        <input type="range" id="appetiteSlider" min="0" max="100" value="50" oninput="updateAppetite()">
+        <div class="val" id="appetiteVal">50%</div>
+      </div>
+
+      <div class="metric-cards" id="appetiteMetrics"></div>
+      <div class="insight-box" id="appetiteInsight">Move the slider to explore different positions on the Efficient Frontier.</div>
+    </div>
+
+    <div class="card">
+      <h2>Check Your Understanding</h2>
+      <p>Portfolio A has Expected Return = 4.0 and Std Dev = 3.0. Portfolio B has Expected Return = 4.0 and Std Dev = 2.0. Which statement is true?</p>
+      <button class="quiz-option" onclick="checkQuiz(this,false)">Both could be on the Efficient Frontier.</button>
+      <button class="quiz-option" onclick="checkQuiz(this,true)">Only B can be on the Efficient Frontier; A is dominated.</button>
+      <button class="quiz-option" onclick="checkQuiz(this,false)">Neither is on the Efficient Frontier without more information.</button>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn outline" onclick="goToStep(1)">&larr; Back</button>
+      <button class="btn" onclick="goToStep(3)">Next: Summary &rarr;</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Key Insight -->
+  <div class="step-section" id="step3">
+    <div class="card" style="text-align:center;padding:48px 32px;">
+      <h2 style="font-size:1.8rem;margin-bottom:24px;">Concept 3 Takeaway: The Efficient Frontier</h2>
+      <div style="max-width:750px;margin:0 auto;text-align:left;">
+        <div class="insight-box success" style="font-size:1.05rem;margin-bottom:20px;">
+          <strong>By varying the weights across different project combinations, we can map out all possible risk-return profiles. The Efficient Frontier is the set of portfolios that offer the best possible trade-off &mdash; no other portfolio gives you higher return for the same risk.</strong>
+        </div>
+        <h3 style="color:var(--primary);margin:24px 0 16px;">The Three Concepts Together</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:24px;">
+          <div style="border:2px solid var(--accent);border-radius:12px;padding:16px;text-align:center;">
+            <div style="font-size:.75rem;color:var(--accent);font-weight:700;text-transform:uppercase;margin-bottom:8px;">Concept 1</div>
+            <h4 style="color:var(--primary);margin-bottom:8px;">Diversification</h4>
+            <p style="font-size:.85rem;color:var(--muted);">Combining projects reduces risk below the weighted average &mdash; the "free lunch" of finance.</p>
+          </div>
+          <div style="border:2px solid var(--purple);border-radius:12px;padding:16px;text-align:center;">
+            <div style="font-size:.75rem;color:var(--purple);font-weight:700;text-transform:uppercase;margin-bottom:8px;">Concept 2</div>
+            <h4 style="color:var(--primary);margin-bottom:8px;">Risk Contribution</h4>
+            <p style="font-size:.85rem;color:var(--muted);">A project's own risk is misleading. What matters is how it co-moves with your portfolio.</p>
+          </div>
+          <div style="border:2px solid var(--teal);border-radius:12px;padding:16px;text-align:center;">
+            <div style="font-size:.75rem;color:var(--teal);font-weight:700;text-transform:uppercase;margin-bottom:8px;">Concept 3</div>
+            <h4 style="color:var(--primary);margin-bottom:8px;">Efficient Frontier</h4>
+            <p style="font-size:.85rem;color:var(--muted);">Map all possible portfolios to find the optimal risk-return boundary.</p>
+          </div>
+        </div>
+        <div class="insight-box blue">
+          <strong>For managers:</strong> When selecting a portfolio of projects, don't evaluate each project in isolation. Think about how projects work <em>together</em>, and aim for combinations on the Efficient Frontier that match your organization's risk appetite.
+        </div>
+      </div>
+      <div style="margin-top:32px;">
+        <a href="module1_diversification.html" class="btn outline">&larr; Back to Concept 1</a>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn outline" onclick="goToStep(2)">&larr; Back</button>
+      <div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const prob=[.25,.25,.25,.25];
+const projects={C:[-4,3,5,11],D:[5,11,-6,5],E:[5,-2,7,13],F:[12,3,6,-7]};
+const projColors={C:'#2b6cb0',D:'#ed8936',E:'#805ad5',F:'#e53e3e'};
+const pairColorMap={CD:'#2b6cb0',CE:'#805ad5',CF:'#319795',DE:'#d69e2e',DF:'#e53e3e',EF:'#ed8936'};
+
+function expReturn(r){return r.reduce((s,v,i)=>s+v*prob[i],0);}
+function variance(r){const mu=expReturn(r);return r.reduce((s,v,i)=>s+prob[i]*(v-mu)**2,0);}
+function stdDev(r){return Math.sqrt(variance(r));}
+function portfolio2(a,b,w){return a.map((v,i)=>w*v+(1-w)*b[i]);}
+function portfolio3(a,b,c,wA,wB){return a.map((v,i)=>wA*v+wB*b[i]+(1-wA-wB)*c[i]);}
+
+function getCurve(kA,kB,steps=50){
+  const pts=[];
+  for(let i=0;i<=steps;i++){const w=i/steps;const pr=portfolio2(projects[kA],projects[kB],w);pts.push({x:stdDev(pr),y:expReturn(pr),w});}
+  return pts;
+}
+
+// === STEP 1 ===
+let singleChart;
+function initStep1(){
+  const curve=getCurve('C','F',100);
+  const ctx=document.getElementById('singleCurveChart').getContext('2d');
+  singleChart=new Chart(ctx,{
+    type:'scatter',
+    data:{datasets:[
+      {label:'All C+F Mixes',data:curve.map(p=>({x:p.x,y:p.y})),showLine:true,borderColor:'#a0aec0',backgroundColor:'transparent',pointRadius:0,borderWidth:2,borderDash:[4,4]},
+      {label:'100% F',data:[{x:stdDev(projects.F),y:expReturn(projects.F)}],backgroundColor:'#ed8936',pointRadius:10,pointStyle:'triangle'},
+      {label:'100% C',data:[{x:stdDev(projects.C),y:expReturn(projects.C)}],backgroundColor:'#2b6cb0',pointRadius:10,pointStyle:'triangle'},
+      {label:'Current Mix',data:[{x:1.293,y:3.625}],backgroundColor:'#e53e3e',pointRadius:14,pointStyle:'star'}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{title:{display:true,text:'Risk-Return Curve for C + F Portfolios'}},scales:{x:{title:{display:true,text:'Risk (Std Dev)'},min:0,max:8},y:{title:{display:true,text:'Expected Return'},min:3.0,max:4.5}}}
+  });
+  const tbody=document.querySelector('#weightTable tbody');
+  const data=getCurve('C','F',10);
+  tbody.innerHTML=data.map(p=>{const wC=(p.w*100).toFixed(0),wF=((1-p.w)*100).toFixed(0);return`<tr><td>${wC}%</td><td>${wF}%</td><td>${p.y.toFixed(3)}</td><td>${p.x.toFixed(3)}</td></tr>`;}).join('');
+  updateSinglePair();
+}
+
+function updateSinglePair(){
+  const wC=parseInt(document.getElementById('wSlider').value),wF=100-wC;
+  document.getElementById('wLabel').textContent=wC+'%';
+  document.getElementById('fLabel').textContent='F: '+wF+'%';
+  const pr=portfolio2(projects.C,projects.F,wC/100),mu=expReturn(pr),sd=stdDev(pr);
+  document.getElementById('singlePairMetrics').innerHTML=`
+    <div class="metric"><div class="label">Weight in C</div><div class="value teal">${wC}%</div></div>
+    <div class="metric"><div class="label">Weight in F</div><div class="value">${wF}%</div></div>
+    <div class="metric"><div class="label">Expected Return</div><div class="value">${mu.toFixed(3)}</div></div>
+    <div class="metric"><div class="label">Risk (Std Dev)</div><div class="value ${sd<2?'good':''}">${sd.toFixed(3)}</div></div>`;
+  if(singleChart){singleChart.data.datasets[3].data=[{x:sd,y:mu}];singleChart.update('none');}
+  const ins=document.getElementById('singlePairInsight');
+  if(sd<1.2){ins.className='insight-box success';ins.innerHTML=`<strong>Near the minimum risk point!</strong> At ${wC}% C / ${wF}% F, portfolio risk is just ${sd.toFixed(2)}. This is dramatically lower than either project alone.`;}
+  else if(wC<=10||wC>=90){ins.className='insight-box warning';ins.innerHTML=`<strong>Concentrated allocation.</strong> With ${wC}% in C, you're barely diversified. The risk (${sd.toFixed(2)}) is close to the standalone project risk.`;}
+  else{ins.className='insight-box';ins.innerHTML=`At ${wC}% C / ${wF}% F: return = ${mu.toFixed(3)}, risk = ${sd.toFixed(3)}. Try moving toward ~60% C to find the minimum risk point.`;}
+}
+
+// === STEP 2: Portfolio builder with frontier ===
+let selectedProjects=new Set(['C','F']);
+let portfolioChart;
+let frontierPts=[];
+
+function toggleProject(p){
+  const el=document.getElementById('chk'+p);
+  if(selectedProjects.has(p)){
+    if(selectedProjects.size<=2){return;}
+    selectedProjects.delete(p);el.classList.remove('checked');
+  }else{
+    if(selectedProjects.size>=3){return;}
+    selectedProjects.add(p);el.classList.add('checked');
+  }
+  updateSelectionMsg();
+  buildPortfolioChart();
+}
+
+function updateSelectionMsg(){
+  const arr=[...selectedProjects].sort();
+  if(arr.length===2){
+    document.getElementById('selectionMsg').innerHTML=`Currently showing all portfolios for: <strong>${arr[0]} and ${arr[1]}</strong> (varying the weight between the two).`;
+  } else {
+    document.getElementById('selectionMsg').innerHTML=`Currently showing all possible three-asset portfolios for: <strong>${arr[0]}, ${arr[1]}, and ${arr[2]}</strong> (varying all three weights that sum to 100%).`;
+  }
+}
+
+function buildPortfolioChart(){
+  if(portfolioChart)portfolioChart.destroy();
+  const ctx=document.getElementById('portfolioChart').getContext('2d');
+  const arr=[...selectedProjects].sort();
+  const datasets=[];
+  const allPts=[];
+
+  if(arr.length===2){
+    // Two-asset: plot the pair curve
+    const a=arr[0], b=arr[1], key=a+b;
+    const curve=getCurve(a,b,100);
+    for(const pt of curve){
+      allPts.push({x:pt.x, y:pt.y, weights:{[a]:(pt.w*100).toFixed(0)+'%', [b]:((1-pt.w)*100).toFixed(0)+'%'}});
+    }
+    datasets.push({label:`${a}+${b} Portfolios`,data:curve.map(p=>({x:p.x,y:p.y})),showLine:true,borderColor:(pairColorMap[key]||'#718096'),backgroundColor:'transparent',pointRadius:0,borderWidth:2.5});
+  } else {
+    // Three-asset: generate all weight combinations
+    const a=arr[0], b=arr[1], c=arr[2];
+    const step=5; // 5% increments
+    const cloudPts=[];
+    for(let wA=0;wA<=100;wA+=step){
+      for(let wB=0;wB<=100-wA;wB+=step){
+        const wC_pct=100-wA-wB;
+        const pr=portfolio3(projects[a],projects[b],projects[c],wA/100,wB/100);
+        const sd=stdDev(pr), mu=expReturn(pr);
+        cloudPts.push({x:sd, y:mu});
+        allPts.push({x:sd, y:mu, weights:{[a]:wA+'%', [b]:wB+'%', [c]:wC_pct+'%'}});
+      }
+    }
+    datasets.push({label:'All Portfolios',data:cloudPts,showLine:false,backgroundColor:'rgba(49,151,149,0.3)',pointRadius:3.5,pointStyle:'circle',borderWidth:0});
+  }
+
+  // Find the efficient frontier (upper-left boundary) — used for the appetite slider, but NOT plotted
+  const buckets={};
+  for(const p of allPts){
+    const key=Math.round(p.x*20)/20;
+    if(!buckets[key]||p.y>buckets[key].y) buckets[key]={...p};
+  }
+  const frontier=Object.values(buckets).sort((a,b)=>a.x-b.x);
+  frontierPts=frontier;
+
+  // Individual project markers
+  for(const n of arr){
+    datasets.push({label:`Project ${n}`,data:[{x:stdDev(projects[n]),y:expReturn(projects[n])}],backgroundColor:projColors[n],pointRadius:10,pointStyle:'triangle',showLine:false});
+  }
+
+  // Star for current position
+  datasets.push({label:'Your Position',data:[{x:frontierPts[Math.floor(frontierPts.length/2)].x, y:frontierPts[Math.floor(frontierPts.length/2)].y}],backgroundColor:'#e53e3e',borderColor:'#c53030',borderWidth:2,pointRadius:18,pointStyle:'star',showLine:false});
+
+  // Compute dynamic axis ranges from actual data
+  let minX=Infinity, maxX=-Infinity, minY=Infinity, maxY=-Infinity;
+  for(const p of allPts){
+    if(p.x<minX)minX=p.x; if(p.x>maxX)maxX=p.x;
+    if(p.y<minY)minY=p.y; if(p.y>maxY)maxY=p.y;
+  }
+  // Also include individual project points
+  for(const n of arr){
+    const sx=stdDev(projects[n]), sy=expReturn(projects[n]);
+    if(sx<minX)minX=sx; if(sx>maxX)maxX=sx;
+    if(sy<minY)minY=sy; if(sy>maxY)maxY=sy;
+  }
+  // Add padding
+  const padX=(maxX-minX)*0.15 || 1;
+  const padY=(maxY-minY)*0.15 || 0.5;
+  const axMinX=Math.max(0, Math.floor((minX-padX)*2)/2);
+  const axMaxX=Math.ceil((maxX+padX)*2)/2;
+  const axMinY=Math.floor((minY-padY)*4)/4;
+  const axMaxY=Math.ceil((maxY+padY)*4)/4;
+
+  portfolioChart=new Chart(ctx,{
+    type:'scatter',data:{datasets},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{title:{display:true,text:'Risk-Return: All Possible Portfolios',font:{size:16}},legend:{position:'bottom',labels:{usePointStyle:true,font:{size:11}}}},scales:{x:{title:{display:true,text:'Risk (Std Dev)'},min:axMinX,max:axMaxX},y:{title:{display:true,text:'Expected Return'},min:axMinY,max:axMaxY}}}
+  });
+  updateAppetite();
+}
+
+function updateAppetite(){
+  const val=parseInt(document.getElementById('appetiteSlider').value);
+  document.getElementById('appetiteVal').textContent=val+'%';
+  let label;
+  if(val<25)label='Very Low';else if(val<45)label='Low';else if(val<55)label='Medium';else if(val<75)label='High';else label='Very High';
+  document.getElementById('appetiteLabel').textContent=label;
+
+  if(!frontierPts.length)return;
+  const idx=Math.min(Math.round(val/100*(frontierPts.length-1)),frontierPts.length-1);
+  const pt=frontierPts[idx];
+
+  // Build weight display
+  let weightStr='';
+  if(pt.weights){
+    const entries=Object.entries(pt.weights);
+    weightStr=entries.map(([k,v])=>`${k}: ${v}`).join(', ');
+  }
+
+  document.getElementById('appetiteMetrics').innerHTML=`
+    <div class="metric"><div class="label">Risk Level</div><div class="value teal">${label}</div></div>
+    <div class="metric"><div class="label">Expected Return</div><div class="value">${pt.y.toFixed(3)}</div></div>
+    <div class="metric"><div class="label">Risk (Std Dev)</div><div class="value">${pt.x.toFixed(3)}</div></div>
+    <div class="metric"><div class="label">Weights</div><div class="value teal" style="font-size:1rem">${weightStr}</div></div>`;
+
+  if(portfolioChart){
+    const starIdx=portfolioChart.data.datasets.length-1;
+    portfolioChart.data.datasets[starIdx].data=[{x:pt.x,y:pt.y}];
+    portfolioChart.update('none');
+  }
+
+  const ins=document.getElementById('appetiteInsight');
+  if(val<30){ins.className='insight-box success';ins.innerHTML=`<strong>Conservative choice.</strong> Near the minimum-risk portfolio (${weightStr}). Risk of just ${pt.x.toFixed(2)} with return of ${pt.y.toFixed(3)}.`;}
+  else if(val>70){ins.className='insight-box warning';ins.innerHTML=`<strong>Aggressive choice.</strong> More risk (${pt.x.toFixed(2)}) for higher return (${pt.y.toFixed(3)}). Notice: each unit of additional return requires increasingly more risk.`;}
+  else{ins.className='insight-box';ins.innerHTML=`<strong>Balanced choice.</strong> Weights: ${weightStr}. Return of ${pt.y.toFixed(3)} with risk of ${pt.x.toFixed(2)}.`;}
+}
+
+function checkQuiz(btn,correct){
+  document.querySelectorAll('.quiz-option').forEach(b=>{b.classList.remove('correct','incorrect');b.disabled=true;});
+  const fb=document.getElementById('quizFeedback');
+  if(correct){btn.classList.add('correct');fb.style.background='#f0fff4';fb.style.color='#276749';fb.innerHTML='<strong>Correct!</strong> Portfolio A is dominated by B. Same return, but B has lower risk. Only B can be on the Efficient Frontier.';}
+  else{btn.classList.add('incorrect');document.querySelectorAll('.quiz-option')[1].classList.add('correct');fb.style.background='#fff5f5';fb.style.color='#c53030';fb.innerHTML='<strong>Not quite.</strong> Since both portfolios have the same return but B has lower risk, A is "dominated." Only B belongs on the Efficient Frontier.';}
+  fb.classList.add('show');
+}
+
+// NAV
+let currentStep=1;
+let inited={1:false,2:false};
+function goToStep(step){
+  document.querySelectorAll('.step-section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('step'+step).classList.add('active');
+  document.querySelectorAll('.step-circle').forEach((c,i)=>{c.classList.remove('active','completed');if(i+1===step)c.classList.add('active');else if(i+1<step)c.classList.add('completed');});
+  for(let i=1;i<=2;i++){const c=document.getElementById('conn'+i);if(c)c.classList.toggle('active',i<step);}
+  if(step>=1&&!inited[1]){setTimeout(()=>initStep1(),100);inited[1]=true;}
+  if(step>=2&&!inited[2]){setTimeout(()=>{updateSelectionMsg();buildPortfolioChart();},100);inited[2]=true;}
+  currentStep=step;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+setTimeout(()=>{initStep1();inited[1]=true;},100);
+</script>
+</body>
+</html>
